@@ -179,7 +179,8 @@
       border-radius: 14px;
       min-height: 96px;
       cursor: pointer;
-      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box
+      -shadow 0.28s ease;
       box-shadow: 0 10px 22px -6px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.28);
       overflow: hidden;
       display: flex;
@@ -221,5 +222,729 @@
 
     @keyframes gentleShake {
       0%, 100% { transform: translateX(0) rotate(0deg); }
-      20% { transform: translateX(-6px)
-    
+      20% { transform: translateX(-6px) rotate(-2deg); }
+      40% { transform: translateX(6px) rotate(2deg); }
+      60% { transform: translateX(-4px) rotate(-1deg); }
+      80% { transform: translateX(4px) rotate(1deg); }
+    }
+
+    .shake-box { animation: gentleShake 0.45s ease-in-out; }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 490px;
+      margin: 0 auto;
+      perspective: 1200px;
+    }
+
+    .envelope-body {
+      position: relative;
+      background: linear-gradient(160deg, #b91c1c 0%, #7f1d1d 100%);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 0 2px rgba(230, 184, 92, 0.55);
+    }
+
+    @media (min-width: 640px) {
+      .envelope-body { padding: 18px; }
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 115px;
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 95%);
+      transform-origin: top center;
+      transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
+      z-index: 20;
+      border-radius: 20px 20px 0 0;
+      pointer-events: none;
+    }
+
+    .envelope-wrapper.opened .envelope-flap {
+      transform: rotateX(180deg);
+      opacity: 0;
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fde68a, #d97706 75%, #92400e 100%);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      cursor: pointer;
+      border: none;
+    }
+
+    .envelope-wrapper.opened .wax-seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.5);
+      pointer-events: none;
+    }
+
+    .letter-card {
+      position: relative;
+      background-color: var(--cream);
+      color: #1f2937;
+      border-radius: 16px;
+      padding: 22px 18px;
+      border: 2px solid #e6b85c;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      z-index: 10;
+      transform: translateY(18px) scale(0.95);
+      opacity: 0.2;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.2s, opacity 0.6s ease 0.2s;
+      max-height: 78vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+    }
+
+    @media (min-width: 640px) {
+      .letter-card { padding: 28px 26px; max-height: 82vh; }
+    }
+
+    .envelope-wrapper.opened .letter-card {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .scratch-container {
+      position: relative;
+      width: 100%;
+      height: 150px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px dashed #d97706;
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      user-select: none;
+      touch-action: none;
+    }
+
+    #scratch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      z-index: 10;
+    }
+
+    .memory-card-btn {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s ease, background-color 0.25s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .memory-card-btn:active { transform: scale(0.94); }
+
+    #toast-banner {
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-red-700 selection:text-amber-100">
+  <div id="particles-container" aria-hidden="true"></div>
+
+  <div id="toast-banner" class="fixed top-4 left-1/2 -translate-x-1/2 -translate-y-24 opacity-0 z-50 w-[92%] max-w-md pointer-events-none">
+    <div class="bg-[#fdf8f0] text-[#7f1d1d] border-2 border-[#e6b85c] rounded-2xl px-4 py-3 shadow-2xl flex items-center gap-3">
+      <span class="text-xl shrink-0">🔒❤️</span>
+      <p id="toast-message" class="text-sm font-semibold leading-snug">
+        ¡Aún no, Valu! Todavía no es el día de abrir esta sorpresa.
+      </p>
+    </div>
+  </div>
+
+  <main id="welcome-screen" class="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-10 text-center transition-opacity duration-700">
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-[#e6b85c]/40 text-[#fae1a8] text-xs sm:text-sm font-medium tracking-widest uppercase mb-5 backdrop-blur-sm">
+      <span>✨</span>
+      <span>1 al 31 de Diciembre</span>
+      <span>❤️</span>
+    </div>
+
+    <h1 class="font-serif-romantic text-4xl sm:text-5xl md:text-6xl font-bold text-[#fdf8f0] tracking-tight leading-tight max-w-xl mb-3 drop-shadow">
+      Hola <span class="text-[#fae1a8] italic">Valu</span>,
+    </h1>
+    <p class="font-serif-romantic text-xl sm:text-2xl md:text-3xl text-[#fdf8f0]/95 mb-8 max-w-lg">
+      <span class="text-[#fca5a5] font-semibold">Lyn</span> tiene algo muy especial para ti ❤️
+    </p>
+
+    <div class="door-scene my-2">
+      <div id="advent-door" class="door-frame" role="button" tabindex="0" aria-label="Abrir la puerta del calendario de adviento de Valu">
+        <div class="door-interior flex items-center justify-center">
+          <div class="text-amber-900/80 font-serif-romantic italic text-lg px-4 animate-pulse">
+            Con amor, Lyn ✨
+          </div>
+
+          <div class="door-leaf">
+            <div class="door-panel-top">
+              <svg viewBox="0 0 120 120" class="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-md">
+                <circle cx="60" cy="60" r="38" fill="none" stroke="#15803d" stroke-width="14" stroke-dasharray="10 4" />
+                <circle cx="60" cy="60" r="38" fill="none" stroke="#166534" stroke-width="8" />
+                <circle cx="60" cy="22" r="4.5" fill="#fde047" />
+                <circle cx="32" cy="36" r="4" fill="#ef4444" />
+                <circle cx="88" cy="36" r="4" fill="#ef4444" />
+                <circle cx="24" cy="64" r="4.5" fill="#fde047" />
+                <circle cx="96" cy="64" r="4.5" fill="#fde047" />
+                <circle cx="36" cy="88" r="4" fill="#ef4444" />
+                <circle cx="84" cy="88" r="4" fill="#ef4444" />
+                <path d="M60 73 C60 73 43 61 43 50 C43 44 48 40 53 40 C56.5 40 59 42 60 44.5 C61 42 63.5 40 67 40 C72 40 77 44 77 50 C77 61 60 73 60 73 Z" fill="#dc2626" stroke="#fef3c7" stroke-width="1.5"/>
+                <path d="M60 94 L46 106 L52 93 Z" fill="#facc15"/>
+                <path d="M60 94 L74 106 L68 93 Z" fill="#facc15"/>
+                <circle cx="60" cy="94" r="4" fill="#eab308"/>
+              </svg>
+            </div>
+            <div class="door-knob"></div>
+            <div class="door-panel-bottom">
+              <span class="font-serif-romantic italic text-[#fae1a8]/90 text-sm tracking-widest">
+                L &amp; V
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p id="door-hint" class="mt-7 text-sm sm:text-base text-[#fae1a8]/90 flex items-center gap-2 animate-bounce">
+      <span>•</span>
+      <span>Toca la puerta para entrar a tus 31 días</span>
+      <span>•</span>
+    </p>
+  </main>
+
+  <section id="calendar-screen" class="hidden relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-20">
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 border-b border-[#e6b85c]/25 pb-5">
+      <div>
+        <div class="flex items-center gap-2 text-xs sm:text-sm uppercase tracking-widest text-[#fae1a8] font-semibold mb-1">
+          <span>🎄 Diciembre Juntas</span>
+          <span>•</span>
+          <span>De Lyn para Valu ❤️</span>
+        </div>
+        <h2 class="font-serif-romantic text-3xl sm:text-4xl md:text-5xl font-bold text-[#fdf8f0]">
+          Calendario de Adviento de <span class="text-[#fae1a8] italic">Valu</span>
+        </h2>
+        <p id="calendar-subtitle" class="text-sm sm:text-base text-[#fdf8f0]/80 mt-1.5">
+          Toca la cajita de hoy para descubrir tu sorpresa virtual. Las demás se abrirán en su día ✨
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-end">
+        <span id="opened-counter" class="px-3.5 py-2 rounded-xl bg-white/10 border border-[#e6b85c]/30 text-xs sm:text-sm font-medium text-[#fae1a8]">
+          Abiertos: 0 / 31 ❤️
+        </span>
+        <button id="back-to-door-btn" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-medium text-[#fdf8f0] transition cursor-pointer">
+          ← Ver puerta
+        </button>
+      </div>
+    </header>
+
+    <div id="gift-grid" class="gift-grid" aria-label="Cajas del calendario de adviento del 1 al 31 de diciembre"></div>
+  </section>
+
+  <div id="envelope-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md transition-opacity duration-300" role="dialog" aria-modal="true" aria-labelledby="modal-day-title">
+    <div class="w-full max-w-lg relative my-auto">
+      <button id="close-modal-top" type="button" aria-label="Cerrar sobre" class="absolute -top-11 right-0 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-lg transition cursor-pointer">
+        ✕
+      </button>
+
+      <div id="envelope-wrapper" class="envelope-wrapper">
+        <div class="envelope-body">
+          <div class="envelope-flap"></div>
+          <button id="wax-seal-btn" type="button" class="wax-seal" aria-label="Romper sello y abrir carta">
+            <span class="text-red-900 text-xl font-bold">❤️</span>
+          </button>
+
+          <article class="letter-card text-center">
+            <div class="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest text-red-700 mb-1">
+              <span>❤️</span>
+              <span id="card-date">1 DE DICIEMBRE</span>
+              <span>❤️</span>
+            </div>
+
+            <span id="card-category" class="inline-block px-3 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold mb-3">
+              Carta
+            </span>
+
+            <h3 id="modal-day-title" class="font-serif-romantic text-2xl sm:text-3xl font-bold text-[#7f1d1d] leading-snug mb-3">
+              Título del día
+            </h3>
+
+            <div id="card-dynamic-content" class="text-left text-gray-800 text-sm sm:text-base leading-relaxed space-y-3"></div>
+
+            <div class="mt-6 pt-4 border-t border-amber-900/15 flex items-center justify-between gap-3">
+              <span class="font-serif-romantic italic text-sm text-[#7f1d1d]">Con todo mi amor, Lyn ❤️</span>
+              <button id="close-modal-btn" type="button" class="px-4 py-2 rounded-xl bg-[#7f1d1d] hover:bg-[#991b1b] text-[#fdf8f0] text-xs sm:text-sm font-semibold transition cursor-pointer">
+                Guardar en el calendario
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'calendario_valu_lyn_abiertos_v1';
+
+    const DAYS_DATA = {
+      1: {
+        category: 'Carta de Inicio',
+            title: 'Bienvenida a nuestro diciembre, Valu',
+        message: [
+          'Mi amor, hoy empieza nuestro calendario de adviento hecho especialmente para ti.',
+          'Quise regalarte un pedacito de mí cada día de diciembre: palabras, recuerdos, juegos y todo el cariño que me despiertas.'
+        ]
+      },
+      8: {
+        category: 'Carta de Amor',
+        title: 'Lo que amo de ti en lo cotidiano',
+        message: [
+          'Valu, me encanta cómo iluminas mis días incluso en los momentos más simples.',
+          'Gracias por ser mi lugar seguro, mi risa favorita y la persona con la que quiero compartir cada estación.'
+        ]
+      },
+      10: {
+        category: 'Recuerdo en Foto',
+        title: 'Un instante que guardo cerquita',
+        image: 'File_000000008d3c81f69eb3aced5581e72e.png',
+        caption: 'Una de mis fotos favoritas contigo, Valu ❤️'
+      },
+      13: {
+        category: 'Poema',
+        title: 'Versos para ti en diciembre',
+        poem: [
+          'Entre luces cálidas y frío de diciembre,',
+          'tu nombre es el abrigo que mi alma prefiere.',
+          'Si cada día cuenta un pedazo de historia,',
+          'contigo el presente ya sabe a gloria.'
+        ]
+      },
+      14: {
+        category: 'Nuestra Canción',
+        title: 'Una melodía dedicada a ti',
+        song: {
+          title: 'Para Valu — De Lyn',
+          note: 'Cierra los ojos un segundo y léela como si sonara de fondo para ti.',
+          lyrics: 'Si el mundo gira rápido, yo me quedo en tu voz, en cada abrazo tuyo encuentro mi mejor razón.'
+        }
+      },
+      21: {
+        category: 'Recuerdo en Foto',
+        title: 'Días que quiero repetir',
+        image: 'file_00000000d7dc81f6bc4ba48d6731b41c.png',
+        caption: 'Cada momento a tu lado vale oro, mi amor ✨'
+      },
+      24: {
+        category: 'Nochebuena',
+        title: 'Mi mejor regalo eres tú',
+        image: 'Screenshot_20261215_220906.jpg',
+        caption: 'Feliz Nochebuena, Valu. Gracias por estar en mi vida ❤️'
+      },
+      31: {
+        category: 'Cierre de Año',
+        title: 'Por todo lo vivido y lo que viene juntas',
+        message: [
+          'Llegamos al 31 de diciembre, Valu, y no podría cerrar el año agradeciendo algo más bonito que tenerte.',
+          'Que el próximo año nos encuentre tomándonos de la mano, cumpliendo sueños y construyendo muchos más recuerdos juntas. Te amo con todo mi corazón — Lyn ❤️'
+        ]
+      }
+    };
+
+    const MINIGAME_DAYS = [4, 11, 18, 25, 28];
+
+    const BOX_THEMES = [
+      { bg: 'linear-gradient(145deg, #dc2626, #991b1b)', ribbon: '#fde68a', text: '#fffbeb' },
+      { bg: 'linear-gradient(145deg, #15803d, #14532d)', ribbon: '#fcd34d', text: '#f0fdf4' },
+      { bg: 'linear-gradient(145deg, #b91c1c, #7f1d1d)', ribbon: '#fef08a', text: '#fef2f2' },
+      { bg: 'linear-gradient(145deg, #0f766e, #115e59)', ribbon: '#fde68a', text: '#f0fdfa' },
+      { bg: 'linear-gradient(145deg, #9d174d, #831843)', ribbon: '#fde68a', text: '#fdf2f8' },
+      { bg: 'linear-gradient(145deg, #b45309, #78350f)', ribbon: '#fef3c7', text: '#fffbeb' }
+    ];
+
+    function getDayInfo(day) {
+      if (DAYS_DATA[day]) return DAYS_DATA[day];
+      if (MINIGAME_DAYS.includes(day)) {
+        return {
+          category: 'Minijuego',
+          title: `Sorpresa interactiva del día ${day}`,
+          gameType: day === 11 || day === 25 ? 'memory' : 'scratch'
+        };
+      }
+      return {
+        category: 'Detalle Diario',
+        title: `Pensando en ti este ${day} de diciembre`,
+        message: [
+          `Hoy es ${day} de diciembre y solo quería recordarte lo importante que eres para mí, Valu.`,
+          'Gracias por cada sonrisa, cada mensaje y cada instante que hacemos especial juntas ❤️'
+        ]
+      };
+    }
+
+    function getUnlockedMaxDay() {
+      const now = new Date();
+      if (now.getMonth() === 11) {
+        return Math.min(31, Math.max(1, now.getDate()));
+      }
+      return 31;
+    }
+
+    function getOpenedDays() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function markDayAsOpened(day) {
+      const current = new Set(getOpenedDays());
+      current.add(day);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...current]));
+      } catch {}
+      updateOpenedCounter();
+    }
+
+    function updateOpenedCounter() {
+      const counter = document.getElementById('opened-counter');
+      const count = getOpenedDays().length;
+      if (counter) counter.textContent = `Abiertos: ${count} / 31 ❤️`;
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      const text = document.getElementById('toast-message');
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.classList.remove('-translate-y-24', 'opacity-0');
+      banner.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.remove('translate-y-0', 'opacity-100');
+        banner.classList.add('-translate-y-24', 'opacity-0');
+      }, 2800);
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('gift-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const maxUnlocked = getUnlockedMaxDay();
+      const openedSet = new Set(getOpenedDays());
+
+      for (let day = 1; day <= 31; day++) {
+        const theme = BOX_THEMES[(day - 1) % BOX_THEMES.length];
+        const isUnlocked = day <= maxUnlocked;
+        const isOpened = openedSet.has(day);
+
+        const box = document.createElement('button');
+        box.type = 'button';
+        box.className = 'gift-box';
+        if (day === 1 || day === 24) box.classList.add('gift-span-wide');
+        if (day === 31) box.classList.add('gift-span-hero');
+        else if (day === 14) box.classList.add('gift-span-tall');
+
+        box.
+    style.background = theme.bg;
+        box.style.opacity = isUnlocked ? '1' : '0.62';
+        box.setAttribute('aria-label', `Día ${day} de diciembre`);
+
+        box.innerHTML = `
+          <div class="ribbon-v" style="background:${theme.ribbon};"></div>
+          <div class="ribbon-h" style="background:${theme.ribbon};"></div>
+          <div class="relative z-10 flex flex-col items-center justify-center px-2 py-2 text-center">
+            <span class="font-serif-romantic text-2xl sm:text-3xl font-bold drop-shadow" style="color:${theme.text};">${day}</span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider mt-0.5 px-2 py-0.5 rounded-full bg-black/25 text-amber-100">
+              ${!isUnlocked ? '🔒 Próximo' : isOpened ? '✓ Abierto' : '✨ Abrir'}
+            </span>
+          </div>
+        `;
+
+        box.addEventListener('click', () => {
+          if (!isUnlocked) {
+            box.classList.remove('shake-box');
+            void box.offsetWidth;
+            box.classList.add('shake-box');
+            showToast(`¡Aún no, Valu! El día ${day} se abre cuando llegue su fecha ❤️`);
+            return;
+          }
+          openDayModal(day);
+        });
+
+        grid.appendChild(box);
+      }
+
+      updateOpenedCounter();
+    }
+
+    function initScratchGame(container) {
+      container.innerHTML = `
+        <p class="text-xs text-gray-600 mb-2">Raspa con el dedo o el mouse para descubrir tu nota de Lyn:</p>
+        <div class="scratch-container flex items-center justify-center p-4 text-center">
+          <div class="font-serif-romantic text-lg font-bold text-[#7f1d1d]">
+            ¡Eres mi pensamiento favorito de cada día, Valu! ❤️✨
+          </div>
+          <canvas id="scratch-canvas"></canvas>
+        </div>
+      `;
+
+      const canvas = container.querySelector('#scratch-canvas');
+      const wrap = container.querySelector('.scratch-container');
+      if (!canvas || !wrap) return;
+
+      const rect = wrap.getBoundingClientRect();
+      canvas.width = Math.max(240, Math.floor(rect.width || 320));
+      canvas.height = Math.max(120, Math.floor(rect.height || 150));
+
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#fef3c7';
+      ctx.font = 'bold 15px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('✨ Raspa aquí para revelar ✨', canvas.width / 2, canvas.height / 2 + 5);
+
+      let drawing = false;
+      function scratchAt(clientX, clientY) {
+        const r = canvas.getBoundingClientRect();
+        const x = ((clientX - r.left) / r.width) * canvas.width;
+        const y = ((clientY - r.top) / r.height) * canvas.height;
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 22, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        drawing = true;
+        scratchAt(e.clientX, e.clientY);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!drawing) return;
+        scratchAt(e.clientX, e.clientY);
+      });
+      window.addEventListener('pointerup', () => { drawing = false; });
+    }
+
+    function initMemoryGame(container) {
+      const pairs = ['❤️', '🎄', '✨', '💌'];
+      const deck = [...pairs, ...pairs].sort(() => Math.random() - 0.5);
+      let flipped = [];
+      let matched = new Set();
+      let lock = false;
+
+      container.innerHTML = `
+        <p class="text-xs text-gray-600 mb-2">Encuentra las parejas iguales para desbloquear tu dedicatoria:</p>
+        <div id="memory-board" class="grid grid-cols-4 gap-2 max-w-[260px] mx-auto"></div>
+        <p id="memory-status" class="text-xs font-semibold text-[#7f1d1d] text-center mt-2.5">Parejas encontradas: 0 / 4</p>
+      `;
+
+      const board = container.querySelector('#memory-board');
+      const status = container.querySelector('#memory-status');
+
+      deck.forEach((symbol, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'memory-card-btn bg-[#7f1d1d] text-amber-100 border border-amber-400/50';
+        btn.textContent = '?';
+
+        btn.addEventListener('click', () => {
+          if (lock || matched.has(idx) || flipped.some(item => item.idx === idx)) return;
+          btn.textContent = symbol;
+          btn.classList.remove('bg-[#7f1d1d]', 'text-amber-100');
+          btn.classList.add('bg-amber-100', 'text-[#7f1d1d]');
+          flipped.push({ idx, symbol, btn });
+
+          if (flipped.length === 2) {
+            const [a, b] = flipped;
+            if (a.symbol === b.symbol) {
+              matched.add(a.idx);
+              matched.add(b.idx);
+              flipped = [];
+              if (status) status.textContent = `Parejas encontradas: ${matched.size / 2} / 4`;
+              if (matched.size === deck.length && status) {
+                status.textContent = '¡Lo lograste, Valu! Te quiero muchísimo ❤️';
+              }
+            } else {
+              lock = true;
+              setTimeout(() => {
+                a.btn.textContent = '?';
+                b.btn.textContent = '?';
+                [a.btn, b.btn].forEach(el => {
+                  el.classList.add('bg-[#7f1d1d]', 'text-amber-100');
+                  el.classList.remove('bg-amber-100', 'text-[#7f1d1d]');
+                });
+                flipped = [];
+                lock = false;
+              }, 650);
+            }
+          }
+        });
+
+        board.appendChild(btn);
+      });
+    }
+
+    function openDayModal(day) {
+      const info = getDayInfo(day);
+      const modal = document.getElementById('envelope-modal');
+      const wrapper = document.getElementById('envelope-wrapper');
+      const dateEl = document.getElementById('card-date');
+      const catEl = document.getElementById('card-category');
+      const titleEl = document.getElementById('modal-day-title');
+      const contentEl = document.getElementById('card-dynamic-content');
+
+      if (!modal || !wrapper || !contentEl) return;
+
+      dateEl.textContent = `${day} DE DICIEMBRE`;
+      catEl.textContent = info.category;
+      titleEl.textContent = info.title;
+      contentEl.innerHTML = '';
+
+      if (info.image) {
+        contentEl.innerHTML = `
+          <div class="rounded-xl overflow-hidden border border-amber-900/20 bg-amber-50 shadow-sm">
+            <img src="${info.image}" alt="${info.title}" class="w-full max-h-64 object-cover" />
+          </div>
+          <p class="font-serif-romantic italic text-center text-[#7f1d1d] pt-1">${info.caption || ''}</p>
+        `;
+      } else if (info.poem) {
+        contentEl.innerHTML = `
+          <div class="p-4 rounded-xl bg-amber-50/90 border border-amber-800/15 font-serif-romantic italic text-[#7f1d1d] space-y-1.5 text-center">
+            ${info.poem.map(line => `<p>${line}</p>`).join('')}
+          </div>
+        `;
+      } else if (info.song) {
+        contentEl.innerHTML = `
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-800/20 space-y-2">
+            <div class="font-bold text-[#7f1d1d]">🎵 ${info.song.title}</div>
+            <p class="text-xs text-gray-600">${info.song.note}</p>
+            <p class="font-serif-romantic italic text-[#7f1d1d] pt-1">“${info.song.lyrics}”</p>
+          </div>
+        `;
+      } else if (info.gameType === 'memory') {
+        initMemoryGame(contentEl);
+      } else if (info.gameType === 'scratch') {
+        initScratchGame(contentEl);
+      } else if (Array.isArray(info.message)) {
+        contentEl.innerHTML = info.message.map(p => `<p>${p}</p>`).join('');
+      }
+
+      wrapper.classList.remove('opened');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      requestAnimationFrame(() => {
+        setTimeout(() => wrapper.classList.add('opened'), 120);
+      });
+
+      markDayAsOpened(day);
+      renderGrid();
+    }
+
+    function closeDayModal() {
+      const modal = document.getElementById('envelope-modal');
+      const wrapper = document.getElementById('envelope-wrapper');
+      if (!modal) return;
+      if (wrapper) wrapper.classList.remove('opened');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function spawnParticles() {
+      const container = document.getElementById('particles-container');
+      if (!container) return;
+      const icons = ['❤️', '✨', '🎄', '⭐'];
+      for (let i = 0; i < 14; i++) {
+        const el = document.createElement('span');
+        el.className = 'floating-particle';
+        el.textContent = icons[i % icons.length];
+        el.style.left = `${Math.random() * 100}%`;
+        el.style.fontSize = `${14 + Math.random() * 12}px`;
+        el.style.animationDuration = `${11 + Math.random() * 10}s`;
+        el.style.animationDelay = `${Math.random() * 8}s`;
+        container.appendChild(el);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      spawnParticles();
+      renderGrid();
+
+      const door = document.getElementById('advent-door');
+      const welcome = document.getElementById('welcome-screen');
+      const calendar = document.getElementById('calendar-screen');
+      const backBtn = document.getElementById('back-to-door-btn');
+      const sealBtn = document.getElementById('wax-seal-btn');
+      const closeBtn = document.getElementById('close-modal-btn');
+      const closeTopBtn = document.getElementById('close-modal-top');
+      const modal = document.getElementById('envelope-modal');
+
+      function enterCalendar() {
+        if (!door || !welcome || !calendar) return;
+        door.classList.add('is-open');
+        setTimeout(() => {
+          welcome.classList.add('hidden');
+          calendar.classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 650);
+      }
+
+      if (door) {
+        door.addEventListener('click', enterCalendar);
+        door.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            enterCalendar();
+          }
+        });
+      }
+
+      if (backBtn && welcome && calendar && door) {
+        backBtn.addEventListener('click', () => {
+          calendar.classList.add('hidden');
+          welcome.classList.remove('hidden');
+          door.classList.remove('is-open');
+        });
+      }
+
+      if (sealBtn) {
+        sealBtn.addEventListener('click', () => {
+          document.getElementById('envelope-wrapper')?.classList.add('opened');
+        });
+      }
+
+      if (closeBtn) closeBtn.addEventListener('click', closeDayModal);
+      if (closeTopBtn) closeTopBtn.addEventListener('click', closeDayModal);
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeDayModal();
+        });
+      }
+    });
+  </script>
+</body>
+</html>
